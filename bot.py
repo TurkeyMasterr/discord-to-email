@@ -1,4 +1,4 @@
-"""Forward each new post in one Discord channel to an email inbox."""
+"""Forward each new post in one Discord channel to an email inbox over SMTP."""
 import asyncio
 import logging
 import os
@@ -38,10 +38,11 @@ def format_email(message, prefix):
 
 
 def send_mail(mail, subject, body):
+    """Send over SMTP with STARTTLS (port 587 style). Providers that only offer implicit TLS on 465 are not supported."""
     msg = EmailMessage()
     msg["From"], msg["To"], msg["Subject"] = mail["user"], mail["to"], subject
     msg.set_content(body)
-    with smtplib.SMTP("smtp.gmail.com", 587, timeout=30) as smtp:
+    with smtplib.SMTP(mail["host"], mail["port"], timeout=30) as smtp:
         smtp.starttls()
         smtp.login(mail["user"], mail["password"])
         smtp.send_message(msg)
@@ -114,10 +115,19 @@ class JobsBot(discord.Client):
 
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s", stream=sys.stdout)
-    user = env("GMAIL_USER")
-    mail = {"user": user, "password": env("GMAIL_APP_PASSWORD"), "to": env("MAIL_TO")}
+    user = env("SMTP_USER")
+    port = env("SMTP_PORT", "587")
+    if not port.isdigit():
+        sys.exit(f"SMTP_PORT must be a number, got {port!r}")
+    mail = {
+        "host": env("SMTP_HOST", "smtp.gmail.com"),
+        "port": int(port),
+        "user": user,
+        "password": env("SMTP_PASSWORD"),
+        "to": env("MAIL_TO"),
+    }
     if mail["to"].strip().lower() == user.strip().lower():
-        log.warning("MAIL_TO is the sending account. Use a separate Gmail for GMAIL_USER so the app password can't open your main inbox.")
+        log.warning("MAIL_TO is the sending account. Use a separate account for SMTP_USER so its password can't open your main inbox.")
     bot = JobsBot(
         channel_id=int(env("CHANNEL_ID")),
         state_path=Path(env("STATE_PATH", "/data/last_message_id")),

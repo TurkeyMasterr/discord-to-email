@@ -1,6 +1,6 @@
 services:
   bot:
-    image: discordtogmail:1.0
+    image: ghcr.io/turkeymasterr/discord-to-gmail:latest
     env_file: bot.env
     restart: always
     volumes:
@@ -8,4 +8,4 @@ services:
 
 volumes:
   data:
-    name: discordtogmail_data
+    name: discord-to-gmail_data
