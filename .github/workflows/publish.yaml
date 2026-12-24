@@ -3,6 +3,11 @@ name: Build and Publish image
 on:
   push:
     branches: [main]
+    paths:
+      - bot.py
+      - requirements.txt
+      - Dockerfile
+      - .github/workflows/publish.yml
 
 permissions:
   contents: read
