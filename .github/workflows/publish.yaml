@@ -22,5 +22,5 @@ jobs:
         with:
           push: true
           tags: |
-            ghcr.io/turkeymasterr/discord-to-gmail:latest
-            ghcr.io/turkeymasterr/discord-to-gmail:${{ github.sha }}
+            ghcr.io/turkeymasterr/discord-to-email:latest
+            ghcr.io/turkeymasterr/discord-to-email:${{ github.sha }}

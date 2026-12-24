@@ -1,6 +1,6 @@
 services:
   bot:
-    image: ghcr.io/turkeymasterr/discord-to-gmail:latest
+    image: ghcr.io/turkeymasterr/discord-to-email:latest
     env_file: bot.env
     restart: always
     volumes:
@@ -8,4 +8,4 @@ services:
 
 volumes:
   data:
-    name: discord-to-gmail_data
+    name: discord-to-email_data
