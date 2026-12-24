@@ -1,0 +1,11 @@
+services:
+  bot:
+    image: discordtogmail:1.10
+    env_file: bot.env
+    restart: always
+    volumes:
+      - data:/data
+
+volumes:
+  data:
+    name: discordtogmail_data
