@@ -1,6 +1,6 @@
 services:
   bot:
-    image: discordtogmail:1.10
+    image: discordtogmail:1.0
     env_file: bot.env
     restart: always
     volumes:
