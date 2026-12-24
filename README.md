@@ -1,5 +1,7 @@
 # discord-to-email
 
+[![Build and Publish image](https://github.com/TurkeyMasterr/discord-to-email/actions/workflows/publish.yaml/badge.svg)](https://github.com/TurkeyMasterr/discord-to-email/actions/workflows/publish.yaml)
+
 A Discord bot that emails every new post in one channel to your inbox.
 
 I use it for job posts. You can't add a bot to someone else's server, but you can **Follow** their announcement channels into your own. I follow job boards into one `#jobs` channel, and this bot turns each post into an email.

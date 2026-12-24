@@ -7,7 +7,7 @@ on:
       - bot.py
       - requirements.txt
       - Dockerfile
-      - .github/workflows/publish.yml
+      - .github/workflows/publish.yaml
   workflow_dispatch:
 
 permissions:
