@@ -16,6 +16,7 @@ permissions:
 
 jobs:
   publish:
+    needs: lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -30,3 +31,11 @@ jobs:
           tags: |
             ghcr.io/turkeymasterr/discord-to-email:latest
             ghcr.io/turkeymasterr/discord-to-email:${{ github.sha }}
+    
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx run ruff check .
+      - run: pipx run ruff format --check .
+
