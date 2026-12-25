@@ -1,4 +1,5 @@
 """Forward each new post in one Discord channel to an email inbox over SMTP."""
+
 import asyncio
 import logging
 import os
@@ -22,9 +23,15 @@ def env(name, default=None):
 
 def format_email(message, prefix):
     """Turn a Discord message into (subject, body). Crossposts often keep their text in embeds."""
-    parts = [message.content.strip()] if message.content and message.content.strip() else []
+    parts = (
+        [message.content.strip()] if message.content and message.content.strip() else []
+    )
     for embed in message.embeds:
-        parts += [value.strip() for value in (embed.title, embed.description, embed.url) if value]
+        parts += [
+            value.strip()
+            for value in (embed.title, embed.description, embed.url)
+            if value
+        ]
         parts += [f"{field.name}: {field.value}" for field in embed.fields]
     text = "\n\n".join(parts) or "(no text)"
     first_line = next(line.strip() for line in text.splitlines() if line.strip())
@@ -50,11 +57,18 @@ def send_mail(mail, subject, body):
 
 class JobsBot(discord.Client):
     def __init__(self, channel_id, state_path, mail, prefix):
-        discord.VoiceClient.warn_nacl = discord.VoiceClient.warn_dave = False  # no voice here
+        discord.VoiceClient.warn_nacl = discord.VoiceClient.warn_dave = (
+            False  # no voice here
+        )
         intents = discord.Intents.default()
         intents.message_content = True
         super().__init__(intents=intents)
-        self.channel_id, self.state_path, self.mail, self.prefix = channel_id, state_path, mail, prefix
+        self.channel_id, self.state_path, self.mail, self.prefix = (
+            channel_id,
+            state_path,
+            mail,
+            prefix,
+        )
         self.lock = asyncio.Lock()
 
     def last_id(self):
@@ -91,30 +105,43 @@ class JobsBot(discord.Client):
     async def sync(self):
         """Email every post after the last one sent, oldest first. Stops at the first failed send."""
         async with self.lock:
-            channel = self.get_channel(self.channel_id) or await self.fetch_channel(self.channel_id)
+            channel = self.get_channel(self.channel_id) or await self.fetch_channel(
+                self.channel_id
+            )
             last = self.last_id()
-            if last is None:  # first run: start from now instead of emailing the whole backlog
+            if (
+                last is None
+            ):  # first run: start from now instead of emailing the whole backlog
                 newest = [m async for m in channel.history(limit=1)]
                 self.save(newest[0].id if newest else 0)
                 log.warning(
                     "no state file at %s, starting after message %s. Expected on the first run only. "
                     "If the bot ran before, the state was lost and posts made while it was down were skipped.",
-                    self.state_path, newest[0].id if newest else "none",
+                    self.state_path,
+                    newest[0].id if newest else "none",
                 )
                 return
-            async for message in channel.history(after=discord.Object(id=last), oldest_first=True, limit=None):
+            async for message in channel.history(
+                after=discord.Object(id=last), oldest_first=True, limit=None
+            ):
                 subject, body = format_email(message, self.prefix)
                 try:
                     await asyncio.to_thread(send_mail, self.mail, subject, body)
                 except (smtplib.SMTPException, OSError):
-                    log.exception("could not email message %s, will retry later", message.id)
+                    log.exception(
+                        "could not email message %s, will retry later", message.id
+                    )
                     return
                 self.save(message.id)
                 log.info("emailed %s: %s", message.id, subject)
 
 
 def main():
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s", stream=sys.stdout)
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+        stream=sys.stdout,
+    )
     user = env("SMTP_USER")
     port = env("SMTP_PORT", "587")
     if not port.isdigit():
@@ -127,7 +154,9 @@ def main():
         "to": env("MAIL_TO"),
     }
     if mail["to"].strip().lower() == user.strip().lower():
-        log.warning("MAIL_TO is the sending account. Use a separate account for SMTP_USER so its password can't open your main inbox.")
+        log.warning(
+            "MAIL_TO is the sending account. Use a separate account for SMTP_USER so its password can't open your main inbox."
+        )
     bot = JobsBot(
         channel_id=int(env("CHANNEL_ID")),
         state_path=Path(env("STATE_PATH", "/data/last_message_id")),
